@@ -1,0 +1,22 @@
+SET @tenant_id = {TENANT_ID};
+SELECT `id` INTO @super_role_id FROM `speed_role` WHERE `role_key` = 'super_admin' AND `tenant_id` = @tenant_id LIMIT 1;
+
+INSERT INTO `{MENU_TABLE}`(`pid`, `type`, `path`, `component`, `title`, `tenant_id`) VALUES ({PID},0,'{PATH_NAME}','{COMPONENT_NAME}','{MENU_NAME}', @tenant_id);
+SELECT @pid := LAST_INSERT_ID();
+INSERT INTO `speed_auth_access` SET `menu_id` = @pid , `role_id` = @super_role_id, `tenant_id` = @tenant_id;
+
+INSERT INTO `{MENU_TABLE}`(`pid`, `type`,`rules`, `title`, `tenant_id`) VALUES (@pid,2,'{RULES}:index','列表', @tenant_id);
+SELECT @menuid := LAST_INSERT_ID();
+INSERT INTO `speed_auth_access` SET `menu_id` = @menuid , `role_id` = @super_role_id, `tenant_id` = @tenant_id;
+
+INSERT INTO `{MENU_TABLE}`(`pid`, `type`,`rules`, `title`, `tenant_id`) VALUES (@pid,2,'{RULES}:save','添加', @tenant_id);
+SELECT @menuid := LAST_INSERT_ID();
+INSERT INTO `speed_auth_access` SET `menu_id` = @menuid , `role_id` = @super_role_id, `tenant_id` = @tenant_id;
+
+INSERT INTO `{MENU_TABLE}`(`pid`, `type`,`rules`, `title`, `tenant_id`) VALUES (@pid,2,'{RULES}:update','编辑', @tenant_id);
+SELECT @menuid := LAST_INSERT_ID();
+INSERT INTO `speed_auth_access` SET `menu_id` = @menuid , `role_id` = @super_role_id, `tenant_id` = @tenant_id;
+
+INSERT INTO `{MENU_TABLE}`(`pid`, `type`,`rules`, `title`, `tenant_id`) VALUES (@pid,2,'{RULES}:delete','删除', @tenant_id);
+SELECT @menuid := LAST_INSERT_ID();
+INSERT INTO `speed_auth_access` SET `menu_id` = @menuid , `role_id` = @super_role_id, `tenant_id` = @tenant_id;
