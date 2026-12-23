@@ -179,19 +179,34 @@ class DictService extends BaseService
 
     /**
      * 更新字典缓存
+     *
      * @return boolean
      */
     public function updateCache()
     {
         // 获取所有字典数据
         $allData = $this->model->order($this->defaultOrder)->select()->toArray();
-        if (empty($allData)) {
-            return false;
-        }
         // 将数据进行分组
         $groupedData = [];
         foreach ($allData as $item) {
             $groupedData[$item['type']][] = $item;
+        }
+        // 上次缓存过的字典类型列表，用于清理已被删空的类型旧缓存
+        $indexKey = tenant_cache_key('dict_types');
+        $oldTypes = cache($indexKey);
+        $oldTypes = is_array($oldTypes) ? $oldTypes : [];
+        $newTypes = array_keys($groupedData);
+        // 兜底：同时把字典分类表中登记的类型视为候选旧类型，
+        // 覆盖修复前版本已写入、但没有类型索引的旧缓存
+        $categoryTypes = $groupedData[Dict::CATEGORYNAME] ?? [];
+        $candidateTypes = array_unique(array_merge(
+            $oldTypes,
+            array_column($categoryTypes, 'value')
+        ));
+        // 清理不在当前类型列表中的旧缓存：某类型下的字典被删空后不会出现在 $groupedData，
+        // 不清理会导致前端继续读到旧数据
+        foreach (array_diff($candidateTypes, $newTypes) as $staleType) {
+            cache(tenant_cache_key('dict_' . $staleType), null);
         }
         // 批量设置缓存
         $success = true;
@@ -202,6 +217,8 @@ class DictService extends BaseService
             }
             $success = cache(tenant_cache_key('dict_' . $type), $dict) && $success;
         }
+        // 记录本次的字典类型列表，供下次清理旧缓存使用
+        cache($indexKey, $newTypes);
         return $success;
     }
 

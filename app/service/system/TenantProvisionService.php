@@ -33,8 +33,10 @@ class TenantProvisionService extends BaseService
         if (!preg_match('/^[a-zA-Z0-9_]{2,50}$/', $code)) {
             throw new FailedException('租户编码只能由字母、数字、下划线组成，长度 2~50');
         }
-        if (Tenant::where('code', $code)->find()) {
-            throw new FailedException('租户编码已存在');
+        // 必须包含已逻辑删除的租户：uk_code 唯一索引不区分是否删除，
+        // 只用普通查询会漏掉已删除租户，走到插入时触发数据库唯一键冲突返回 500
+        if (Tenant::withTrashed()->where('code', $code)->find()) {
+            throw new FailedException('租户编码已存在（含已删除租户，编码不可复用）');
         }
 
         return TenantContext::withoutTenant(function () use ($data, $code) {
