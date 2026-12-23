@@ -60,7 +60,7 @@ class AuthService extends BaseService
         // 2. 建立租户上下文，后续所有查询自动按租户隔离
         TenantContext::set((int) $tenant->id);
 
-        // 3. 用户名在租户内唯一（speed_user 已改为联合唯一索引），一次查询取回全部需要字段
+        // 3. 用户名在租户内唯一（saas_user 已改为联合唯一索引），一次查询取回全部需要字段
         $user = User::field('status,id,password')->getByUsername($username);
         if (!$user || !password_verify($password, $user->password)) {
             $limiter->recordFailedAttempt($tenantCode, $username);

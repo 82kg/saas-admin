@@ -6,7 +6,7 @@
 SET NAMES utf8mb4;
 
 -- 1. 新增租户表
-CREATE TABLE IF NOT EXISTS `speed_tenant` (
+CREATE TABLE IF NOT EXISTS `saas_tenant` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `code` varchar(50) NOT NULL DEFAULT '' COMMENT '租户编码，登录时使用',
   `name` varchar(100) NOT NULL DEFAULT '' COMMENT '租户名称',
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `speed_tenant` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='租户表';
 
 -- 2. 新增平台账号表
-CREATE TABLE IF NOT EXISTS `speed_platform_user` (
+CREATE TABLE IF NOT EXISTS `saas_platform_user` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `username` varchar(30) NOT NULL DEFAULT '' COMMENT '用户名',
   `password` varchar(255) NOT NULL DEFAULT '' COMMENT '密码',
@@ -38,60 +38,60 @@ CREATE TABLE IF NOT EXISTS `speed_platform_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='平台账号表';
 
 -- 2.1 修正代码生成器表字段名拼写（create__userid -> create_userid，与代码保持一致）
-ALTER TABLE `speed_generate_table` CHANGE COLUMN `create__userid` `create_userid` int(11) DEFAULT '0' COMMENT '创建人id';
+ALTER TABLE `saas_generate_table` CHANGE COLUMN `create__userid` `create_userid` int(11) DEFAULT '0' COMMENT '创建人id';
 
 -- 3. 11 张业务表加 tenant_id 字段
-ALTER TABLE `speed_user`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_role`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_department`       ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_menu`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_auth_access`      ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_dict`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_file`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_login_log`        ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_operate_log`      ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_user_role`        ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
-ALTER TABLE `speed_role_department`  ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_user`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_role`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_department`       ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_menu`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_auth_access`      ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_dict`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_file`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_login_log`        ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_operate_log`      ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_user_role`        ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
+ALTER TABLE `saas_role_department`  ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
 
 -- 4. 角色部门关联表字符集修正
-ALTER TABLE `speed_role_department` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+ALTER TABLE `saas_role_department` CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 
 -- 5. 唯一约束改造为租户内唯一
-ALTER TABLE `speed_user` DROP INDEX `username`;
-ALTER TABLE `speed_user` ADD UNIQUE KEY `uk_tenant_username` (`tenant_id`, `username`) USING BTREE;
-ALTER TABLE `speed_role` DROP INDEX `role_key`;
-ALTER TABLE `speed_role` ADD UNIQUE KEY `uk_tenant_role_key` (`tenant_id`, `role_key`) USING BTREE;
+ALTER TABLE `saas_user` DROP INDEX `username`;
+ALTER TABLE `saas_user` ADD UNIQUE KEY `uk_tenant_username` (`tenant_id`, `username`) USING BTREE;
+ALTER TABLE `saas_role` DROP INDEX `role_key`;
+ALTER TABLE `saas_role` ADD UNIQUE KEY `uk_tenant_role_key` (`tenant_id`, `role_key`) USING BTREE;
 
 -- 6. 租户索引
-ALTER TABLE `speed_user`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_role`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_department`       ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_menu`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_dict`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_file`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_login_log`        ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_operate_log`      ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
-ALTER TABLE `speed_auth_access`      ADD KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE;
-ALTER TABLE `speed_user_role`        ADD KEY `idx_tenant_user` (`tenant_id`, `user_id`) USING BTREE;
-ALTER TABLE `speed_role_department`  ADD KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE;
+ALTER TABLE `saas_user`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_role`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_department`       ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_menu`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_dict`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_file`             ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_login_log`        ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_operate_log`      ADD KEY `idx_tenant` (`tenant_id`) USING BTREE;
+ALTER TABLE `saas_auth_access`      ADD KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE;
+ALTER TABLE `saas_user_role`        ADD KEY `idx_tenant_user` (`tenant_id`, `user_id`) USING BTREE;
+ALTER TABLE `saas_role_department`  ADD KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE;
 
 -- 7. 创建默认租户
-INSERT INTO `speed_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `delete_time`)
+INSERT INTO `saas_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `delete_time`)
 VALUES (1, 'default', '默认租户', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
 
 -- 8. 存量数据归属默认租户
-UPDATE `speed_user`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_role`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_department`      SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_menu`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_auth_access`     SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_dict`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_file`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_login_log`       SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_operate_log`     SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_user_role`       SET `tenant_id` = 1 WHERE `tenant_id` = 0;
-UPDATE `speed_role_department` SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_user`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_role`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_department`      SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_menu`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_auth_access`     SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_dict`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_file`            SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_login_log`       SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_operate_log`     SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_user_role`       SET `tenant_id` = 1 WHERE `tenant_id` = 0;
+UPDATE `saas_role_department` SET `tenant_id` = 1 WHERE `tenant_id` = 0;
 
 -- 9. 创建平台管理员账号（默认密码 123456，与租户初始管理员一致，上线后请立即修改）
-INSERT INTO `speed_platform_user` (`username`, `password`, `realname`, `status`, `create_time`, `update_time`)
+INSERT INTO `saas_platform_user` (`username`, `password`, `realname`, `status`, `create_time`, `update_time`)
 VALUES ('admin', '$2y$10$mH5jYh4WxS8HjqTN9Q1tu.SUyMMezQthe6.LDkZjPu7sABJTyprn6', '平台管理员', 1, UNIX_TIMESTAMP(), UNIX_TIMESTAMP());
