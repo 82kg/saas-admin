@@ -52,7 +52,7 @@ class TenantProvisionService extends BaseService
                     'remark' => (string) ($data['remark'] ?? ''),
                     'create_time' => $now,
                     'update_time' => $now,
-                    'is_delete' => 0,
+                    'delete_time' => 0,
                 ]);
 
                 $this->cloneFromTemplate($tenantId);

@@ -48,12 +48,13 @@ const getMergeProps = computed(
 );
 
 const getProps = computed(
-  (): DrawerProps => ({
-    placement: "right",
-    ...unref(attrs),
-    ...unref(getMergeProps),
-    open: unref(visibleRef)
-  })
+  (): DrawerProps =>
+    ({
+      placement: "right",
+      ...unref(attrs),
+      ...unref(getMergeProps),
+      open: unref(visibleRef)
+    }) as DrawerProps
 );
 
 const getBindValues = computed(() => ({

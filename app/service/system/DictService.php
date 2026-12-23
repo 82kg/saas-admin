@@ -104,6 +104,8 @@ class DictService extends BaseService
             }
 
             Db::commit();
+            // 关联字典通过查询构造器批量更新，不触发模型事件，更新完成后统一刷新一次缓存
+            $this->updateCache();
             return true;
         } catch (\Exception $e) {
             Db::rollback();
@@ -157,12 +159,17 @@ class DictService extends BaseService
         try {
             Db::startTrans();
             $result = $this->model->deleteBy($id);
-            if (!$result) return false;
+            if (!$result) {
+                // 抛异常触发回滚，避免事务悬挂
+                throw new FailedException('删除失败');
+            }
             //删除的是字典类型，同步删除关联的字典
             if ($dict->type == Dict::CATEGORYNAME) {
                 $this->model->where('type', $dict->value)->delete();
             }
             Db::commit();
+            // 删除操作不触发 onAfterWrite，这里主动刷新缓存，避免前端继续读到已删除的字典
+            $this->updateCache();
             return true;
         } catch (\Exception) {
             Db::rollback();

@@ -5,7 +5,7 @@
         <s-button type="primary" icon="plus-outlined" @click="openModal">添加</s-button>
       </template>
       <template #bodyCell="{ column, record }">
-        <template v-if="column?.dataIndex === 'action' && record.id != 1">
+        <template v-if="column?.dataIndex === 'action' && record.role_key !== 'super_admin'">
           <router-link :to="{ path: `/system/auth/${record.id}`, query: { name: record.name } }"
             >权限</router-link
           >

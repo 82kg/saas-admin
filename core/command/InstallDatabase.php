@@ -240,7 +240,7 @@ class InstallDatabase extends Command
                 'max_user' => 0,
                 'create_time' => time(),
                 'update_time' => time(),
-                'is_delete' => 0,
+                'delete_time' => 0,
             ]);
             $output->writeln('<info>✓ 已创建默认租户（code: default）</info>');
         }
@@ -433,6 +433,62 @@ class InstallDatabase extends Command
 
         file_put_contents($configFile, $content);
 
+        // 4. 同步写入 .env：如果 .env 中已存在空的 JWT_* 变量，会覆盖 config 中的默认值导致启动报错
+        $this->writeJwtSecretToEnv([
+            'JWT_SECRET' => $secret,
+            'JWT_API_SECRET' => $apiSecret,
+            'JWT_PLATFORM_SECRET' => $platformSecret,
+        ]);
+
+    }
+
+    /**
+     * 将 JWT 密钥写入 .env 文件
+     *
+     * 已存在的键直接替换整行；不存在的键必须插入到顶层配置段（第一个 [SECTION] 之前），
+     * 否则会被解析成最后一个分段的子键，导致 env() 读不到。
+     *
+     * @param array $secrets 键名 => 密钥值
+     * @return void
+     */
+    protected function writeJwtSecretToEnv(array $secrets): void
+    {
+        $envFile = app()->getRootPath() . '.env';
+        if (!is_file($envFile)) {
+            return;
+        }
+        $envContent = file_get_contents($envFile);
+        if ($envContent === false) {
+            return;
+        }
+        $insertPrefix = '';
+        foreach ($secrets as $key => $value) {
+            // 仅匹配行首空白（不含换行），避免跨行吃掉空行
+            $pattern = '/^[ \t]*' . preg_quote($key, '/') . '[ \t]*=[^\n]*$/m';
+            if (preg_match($pattern, $envContent)) {
+                $envContent = preg_replace($pattern, $key . ' = ' . $value, $envContent, 1);
+            } else {
+                $insertPrefix .= $key . ' = ' . $value . PHP_EOL;
+            }
+        }
+        if ($insertPrefix !== '') {
+            // 找到第一个分段头的行号，把缺失键插入到其上方
+            $lines = preg_split('/\r\n|\r|\n/', $envContent);
+            $firstSection = null;
+            foreach ($lines as $index => $line) {
+                if (preg_match('/^[ \t]*\[[^\]]+\][ \t]*$/', $line)) {
+                    $firstSection = $index;
+                    break;
+                }
+            }
+            if ($firstSection === null) {
+                $envContent = rtrim($envContent, "\r\n") . PHP_EOL . $insertPrefix;
+            } else {
+                array_splice($lines, $firstSection, 0, explode(PHP_EOL, rtrim($insertPrefix, PHP_EOL)));
+                $envContent = implode(PHP_EOL, $lines);
+            }
+        }
+        file_put_contents($envFile, $envContent);
     }
 
     /**

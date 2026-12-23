@@ -43,7 +43,7 @@ CREATE TABLE `speed_tenant` (
   `remark` varchar(255) NOT NULL DEFAULT '' COMMENT '备注',
   `create_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '创建时间',
   `update_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '更新时间',
-  `is_delete` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否删除，0否，1是',
+  `delete_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '删除时间，0为未删除',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_code` (`code`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='租户表';
@@ -52,7 +52,7 @@ CREATE TABLE `speed_tenant` (
 -- Records of speed_tenant
 -- ----------------------------
 BEGIN;
-INSERT INTO `speed_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `is_delete`) VALUES (1, 'default', '默认租户', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
+INSERT INTO `speed_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `delete_time`) VALUES (1, 'default', '默认租户', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
 COMMIT;
 
 -- ----------------------------

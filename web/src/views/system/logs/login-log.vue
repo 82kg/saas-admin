@@ -70,6 +70,7 @@ const columns: TableColumnProps[] = [
 
 const searchForm = [
   {
+    title: "",
     dataIndex: "account",
     component: "CompactSelect",
     props: {

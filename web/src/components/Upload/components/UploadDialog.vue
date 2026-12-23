@@ -172,7 +172,8 @@ const handleFileUpload = async (item: FileItem) => {
     formData.append("file", item.file);
     const ret = await request.post(state.url, formData, {
       onUploadProgress: ({ total, loaded }) => {
-        const complete = ((loaded / total) * 100) | 0;
+        // total 可能为 undefined，兜底为 1 避免算出 NaN
+        const complete = ((loaded / (total || 1)) * 100) | 0;
         item.percent = complete;
       }
     });

@@ -133,7 +133,7 @@ class GeneratorService extends BaseService
                 $item['generate_type'] = 0;
                 $item['module_name'] = 'adminapi';
                 $item['class_dir'] = $this->getTableName($item['table_name']);
-                $item['create__userid'] = request()->uid();
+                $item['create_userid'] = request()->uid();
                 $item['delete_type'] = 0;
                 $item['menu_pid'] = 0;
                 $item['menu_type'] = 0;

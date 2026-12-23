@@ -92,7 +92,8 @@ class UploadService
     {
         $head = str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz1234567890');
         $filename = substr($head, mt_rand(0, 30), $length);
-        return  date('y/m/d') . DIRECTORY_SEPARATOR . $filename;
+        // 统一使用正斜杠，避免 Windows 下由于反斜杠被 Flysystem 当作文件名的一部分
+        return date('y/m/d') . '/' . $filename;
     }
 
 

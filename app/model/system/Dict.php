@@ -58,7 +58,7 @@ class Dict extends BaseModel
 
     //模型事件写入后
     public static function onAfterWrite($model)
-    {   
+    {
         $server = new DictService($model);
         $server->updateCache();
     }

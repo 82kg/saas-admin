@@ -337,10 +337,17 @@ const options = reactive<OptionType>({
 const loading = ref(false);
 const spinning = ref(false);
 
+interface PathItem {
+  name: string;
+  path: string;
+  group: string;
+  description: string;
+}
+
 /**
  * 生成目录预览数据
  */
-const pathList = ref<Recordable[]>([]);
+const pathList = ref<PathItem[]>([]);
 const pathLoading = ref(false);
 /** 是否已完成首次加载：仅首次从列表页进入时展示加载动画，避免后续表单变动时闪烁 */
 const pathLoaded = ref(false);

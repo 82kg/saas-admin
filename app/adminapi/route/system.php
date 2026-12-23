@@ -87,8 +87,8 @@ Route::group(function () {
 
     //资源路由
     Route::group(function () {
-        //用户
-        Route::resource('user', 'system.user');
+        //用户（后端未实现删除，路由不暴露 delete 动作）
+        Route::resource('user', 'system.user')->except(['delete']);
         //权限
         Route::resource('authAccess', 'system.authAccess')->only(['index', 'save']);
         //角色

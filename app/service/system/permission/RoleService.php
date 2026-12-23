@@ -43,8 +43,13 @@ class RoleService extends BaseService
     public function save(array $data)
     {
         $id = $this->model->storeBy($data);
-        if ($data['data_range'] == 2) {
-           $this->model->saveDepartments($data['departments']);
+        // 自定义数据范围时才需要保存部门关联，参数缺失时用空数组兜底并提供数组校验
+        if ((int) ($data['data_range'] ?? 0) === 2) {
+            $departments = $data['departments'] ?? [];
+            if (!is_array($departments)) {
+                throw new FailedException('部门参数格式错误');
+            }
+            $this->model->saveDepartments($departments);
         }
         return $id;
     }
@@ -58,8 +63,12 @@ class RoleService extends BaseService
      */
     public function update($id, array $data)
     {
+        $departments = $data['departments'] ?? [];
+        if (!is_array($departments)) {
+            throw new FailedException('部门参数格式错误');
+        }
         $result = $this->model->updateBy($id, $data);
-        $this->model->find($id)->updateDepartments($data['departments'] ?? []);
+        $this->model->find($id)->updateDepartments($departments);
         return $result;
     }
 

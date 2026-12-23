@@ -10,9 +10,9 @@ use think\model\concern\SoftDelete;
  */
 class Tenant extends BaseModel
 {
-    // 逻辑删除字段使用 is_delete，默认值 0 表示未删除；开启后查询自动过滤已删除租户
+    // 逻辑删除字段使用 delete_time（int 时间戳），与框架 SoftDelete 软删除机制一致；0 表示未删除
     use SoftDelete;
-    protected $deleteTime = 'is_delete';
+    protected $deleteTime = 'delete_time';
     protected $defaultSoftDelete = 0;
 
     // 平台表本身没有 tenant_id，必须关闭全局作用域，否则会被注入不存在的字段条件

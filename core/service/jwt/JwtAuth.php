@@ -250,10 +250,20 @@ class JwtAuth
 
     /**
      * 获取签名密钥
+     *
+     * 密钥为空时 lcobucci/jwt 会抛出不易理解的 Key cannot be empty，这里提前给出明确提示，
+     * 避免部署后因 .env / config/jwt.php 未配置密钥导致所有接口报 500。
+     *
+     * @return InMemory
+     * @throws TokenInvalidException
      */
     private function getSigningKey(): InMemory
     {
-        return InMemory::plainText($this->getConfig('secret'));
+        $secret = (string) $this->getConfig('secret');
+        if ($secret === '') {
+            throw new TokenInvalidException('JWT 密钥未配置，请在 .env 中设置 JWT_SECRET（以及平台端 JWT_PLATFORM_SECRET）或执行 php think install:database 生成');
+        }
+        return InMemory::plainText($secret);
     }
 
     /**

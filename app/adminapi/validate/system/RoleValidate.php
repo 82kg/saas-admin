@@ -10,8 +10,8 @@ class RoleValidate extends BaseValidate
         'name'  =>  'require|unique:role|max:30',
         'note'  => 'max:100',
         'role_key' => 'require|unique:role|max:30',
-        'departments'=>'requireIf:data_range,2',
-        'data_range'=>'in:1,2,3,4,5'
+        'departments'=>'requireIf:data_range,2|array',
+        'data_range'=>'require|in:1,2,3,4,5'
     ];
 
     protected $message = [

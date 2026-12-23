@@ -67,9 +67,10 @@ const [registerModal, { openModal }] = useModal();
  * @return void
  */
 const handleResetPwd = (id: string | number) => {
+  const { message } = useMessage();
   resetTenantPassword(id).then((res: ResponseBody) => {
     if (res.code == 1) {
-      useMessage().success(`密码已重置为：${res.data?.password || ""}`);
+      message.success(`密码已重置为：${res.data?.password || ""}`);
     }
   });
 };

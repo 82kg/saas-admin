@@ -9,6 +9,7 @@ import { getPlatformAccessToken } from "@/utils/platformAuth";
  * @return Promise<void>
  */
 const downloadGeneratorFile = async (url: string) => {
+  const { message } = useMessage();
   try {
     const response = await fetch(url, {
       headers: {
@@ -17,7 +18,7 @@ const downloadGeneratorFile = async (url: string) => {
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      useMessage().error(error.msg || "下载失败");
+      message.error(error.msg || "下载失败");
       return;
     }
     const blob = await response.blob();
@@ -30,7 +31,7 @@ const downloadGeneratorFile = async (url: string) => {
     link.remove();
     URL.revokeObjectURL(objectUrl);
   } catch {
-    useMessage().error("下载失败");
+    message.error("下载失败");
   }
 };
 export default function useGenerator(showLoading: boolean = true) {

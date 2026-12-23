@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS `speed_tenant` (
   `remark` varchar(255) NOT NULL DEFAULT '' COMMENT '备注',
   `create_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '创建时间',
   `update_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '更新时间',
-  `is_delete` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否删除，0否，1是',
+  `delete_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '删除时间，0为未删除',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_code` (`code`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='租户表';
@@ -76,7 +76,7 @@ ALTER TABLE `speed_user_role`        ADD KEY `idx_tenant_user` (`tenant_id`, `us
 ALTER TABLE `speed_role_department`  ADD KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE;
 
 -- 7. 创建默认租户
-INSERT INTO `speed_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `is_delete`)
+INSERT INTO `speed_tenant` (`id`, `code`, `name`, `status`, `expire_time`, `max_user`, `create_time`, `update_time`, `delete_time`)
 VALUES (1, 'default', '默认租户', 1, 0, 0, UNIX_TIMESTAMP(), UNIX_TIMESTAMP(), 0);
 
 -- 8. 存量数据归属默认租户

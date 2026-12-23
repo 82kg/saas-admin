@@ -41,7 +41,7 @@ class TenantCheck
 
         // 租户状态缓存 60 秒，避免每个请求都查库；平台修改租户状态/到期时间时必须主动删除该缓存
         $tenant = Cache::remember(self::cacheKey($tenantId), function () use ($tenantId) {
-            // Tenant 模型已关闭全局作用域并开启 is_delete 软删除，直接 find 即可
+            // Tenant 模型已关闭全局作用域并开启 delete_time 软删除，直接 find 即可
             return Tenant::find($tenantId)?->toArray();
         }, 60);
 

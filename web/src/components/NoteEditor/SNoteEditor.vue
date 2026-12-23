@@ -243,7 +243,8 @@ const customRequest = ({
     .post(action, formData, {
       withCredentials,
       onUploadProgress: ({ total, loaded }) => {
-        onProgress({ percent: Math.round((loaded / total) * 100) }, file);
+        // total 可能为 undefined，兜底为 1 避免算出 NaN
+        onProgress({ percent: Math.round((loaded / (total || 1)) * 100) }, file);
       }
     })
     .then(response => {

@@ -169,7 +169,7 @@ const selectedKeys = ref([]);
 
 const [register, { search, refresh }] = useTable({
   columns,
-  listApi: props.listApi,
+  listApi: props.listApi as (...args: any[]) => Promise<any>,
   showAction: false,
   queryParams,
   customRow: customRow,

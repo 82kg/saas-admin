@@ -80,11 +80,15 @@ class TenantContext
     public static function runAs(int $tenantId, \Closure $callback): mixed
     {
         $previous = self::$tenantId;
+        $previousBypass = self::$bypassDepth;
         self::$tenantId = $tenantId;
+        // 显式切入目标租户时临时撤销 bypass，否则平台上下文里调用 runAs 仍会被 scopeTenant 忽略
+        self::$bypassDepth = 0;
         try {
             return $callback();
         } finally {
             self::$tenantId = $previous;
+            self::$bypassDepth = $previousBypass;
         }
     }
 

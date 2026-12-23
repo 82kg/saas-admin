@@ -43,7 +43,7 @@ class AuthService extends BaseService
             throw new FailedException('由于多次输入错误密码，请10分钟后重试');
         }
 
-        // 1. 解析租户（Tenant 模型已关闭全局作用域并开启 is_delete 软删除）
+        // 1. 解析租户（Tenant 模型已关闭全局作用域并开启 delete_time 软删除）
         $tenant = Tenant::where('code', $tenantCode)->find();
         if (!$tenant) {
             // 不区分“企业编码不存在”和“用户名或密码错误”，避免租户编码被枚举
@@ -60,7 +60,7 @@ class AuthService extends BaseService
         // 2. 建立租户上下文，后续所有查询自动按租户隔离
         TenantContext::set((int) $tenant->id);
 
-        // 3. 用户名在租户内唯一（speed_user 已改为联合唯一索引）
+        // 3. 用户名在租户内唯一（speed_user 已改为联合唯一索引），一次查询取回全部需要字段
         $user = User::field('status,id,password')->getByUsername($username);
         if (!$user || !password_verify($password, $user->password)) {
             $limiter->recordFailedAttempt($tenantCode, $username);
@@ -73,15 +73,15 @@ class AuthService extends BaseService
             throw new FailedException('你的账号已禁用，请与管理员联系');
         }
 
-        $roleId = User::find($user->id)->getRolesId();
+        $roleId = $user->getRolesId();
 
-        if ($roleId === null) {
+        // getRolesId() 返回数组（无角色时为空数组），不能用 === null 判断
+        if (empty($roleId)) {
             throw new FailedException('你的账号尚未设置角色，请与管理员联系');
         }
 
         // 走模型实例 save，带租户上下文 + 模型事件兜底
-        $userModel = User::find($user->id);
-        $userModel->save([
+        $user->save([
             'last_login_time' => time(),
             'last_login_ip' => request()->ip()
         ]);

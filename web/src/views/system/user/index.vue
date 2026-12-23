@@ -56,6 +56,7 @@
 
 <script setup lang="ts">
 import { useTable } from "@/components/Table";
+import type { TableColumnProps } from "@/components/Table/types";
 import { useModal } from "@/components/Modal";
 import ResetPwd from "./ResetPwd.vue";
 import { getUserList, changeStatus, resetPassword } from "@/api/system/user";
@@ -67,7 +68,7 @@ type CheckedType = boolean | string | number;
 const { message, createConfirm } = useMessage();
 const { loading, setLoading } = useLoading();
 
-const columns = [
+const columns: TableColumnProps[] = [
   {
     title: "用户名",
     dataIndex: "username",
