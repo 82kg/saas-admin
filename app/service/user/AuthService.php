@@ -46,9 +46,9 @@ class AuthService extends BaseService
         // 1. 解析租户（Tenant 模型已关闭全局作用域并开启 delete_time 软删除）
         $tenant = Tenant::where('code', $tenantCode)->find();
         if (!$tenant) {
-            // 不区分“企业编码不存在”和“用户名或密码错误”，避免租户编码被枚举
+            // 明确提示企业编码不存在，便于用户排查输入错误（仍记录失败次数做限流）
             $limiter->recordFailedAttempt($tenantCode, $username);
-            throw new FailedException('企业编码或用户名密码不正确');
+            throw new FailedException('企业编码不存在');
         }
         if ((int) $tenant->status !== 1) {
             throw new FailedException('该企业已停用，请联系平台管理员');
