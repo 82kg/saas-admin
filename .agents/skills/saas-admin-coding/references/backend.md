@@ -91,7 +91,7 @@ use core\base\BaseModel;
 
 class User extends BaseModel
 {
-    protected $table = 'eb_user';
+    protected $table = 'saas_user';
 
     // 定义搜索器
     public function searchNameAttr($query, $value)
@@ -228,18 +228,15 @@ class PurchaseOrder extends BaseModel
 }
 ```
 
-前端直接使用文本值：
+前端直接使用文本值（Ant Design Pro / React 写法）：
 
-```vue
-<template>
-  <a-table :dataSource="dataSource">
-    <a-table-column title="审核状态" dataIndex="check_status_text">
-      <template #default="{ record }">
-        {{ record.check_status_text }}
-      </template>
-    </a-table-column>
-  </a-table>
-</template>
+```tsx
+<ProTable
+  rowKey="id"
+  columns={[
+    { title: '审核状态', dataIndex: 'check_status_text' },
+  ]}
+/>
 ```
 
 **注意事项**：
@@ -448,14 +445,12 @@ class Test extends BaseModel
 
 ### 前端按钮权限
 
-```vue
-<template>
-  <!-- 通过权限节点判断 -->
-  <button v-auth="'system:department:delete'">删除</button>
+```tsx
+import { useAuth } from '@/hooks/useAuth';
 
-  <!-- 通过角色判断 -->
-  <button v-role="'admin'">编辑</button>
-</template>
+// 通过权限节点判断
+const { hasAuth } = useAuth();
+{hasAuth('system:department:delete') && <Button>删除</Button>}
 ```
 
 ## 自定义Query类
@@ -585,4 +580,4 @@ Http::post($url, $data = [], $options = []);
 | 服务层 | PascalCase | UserService.php |
 | 验证器 | PascalCase | UserValidate.php |
 | 方法 | camelCase | getList(), saveUser() |
-| 数据库表 | snake_case | eb_user |
+| 数据库表 | snake_case，前缀 saas_ | saas_user |

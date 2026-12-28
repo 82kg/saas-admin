@@ -1,14 +1,14 @@
 ---
 name: saas-admin-coding
-description: SaasAdmin 项目编码规范（ThinkPHP 8 后端 + Vue 3 前端）。在 saas-admin 项目中新增/修改/生成前后端代码、CRUD 功能，或使用 STable、SForm、SModalForm、useTable、useModal 等核心组件时使用此技能。包含分层结构、命名规范、资源路由、JWT/RBAC、核心组件用法约定。
+description: SaasAdmin 项目编码规范（ThinkPHP 8 后端 + React 19 / Ant Design Pro 6 前端）。在 saas-admin 项目中新增/修改/生成前后端代码、CRUD 功能，或使用 ProTable、Modal+Form 弹窗表单、SUpload、SIcon、DictLabel 等核心组件时使用此技能。包含分层结构、命名规范、资源路由、JWT/RBAC、核心组件用法约定。
 ---
 
 ## 技术栈
 
-- 前端：Vue 3 + TypeScript + Vite + Ant Design Vue + Pinia（位于 `web/` 目录）
-- 后端：PHP 8.0+ + ThinkPHP 8.1 + ThinkORM，MySQL
+- 前端：React 19 + TypeScript 5 + Umi Max 4 + Ant Design 6 + Ant Design Pro 6（ProComponents 3）（位于 `web/` 目录）
+- 后端：PHP 8.0+ + ThinkPHP 8.1 + ThinkORM，MySQL（默认字符集 `utf8mb4` / `utf8mb4_general_ci`）
 - 路由前缀：`/adminapi`（后台管理接口）、`/api`（前台接口），两套应用区分
-- 表前缀：`eb_`（snake_case）
+- 表前缀：`saas_`（snake_case）
 
 ## 常用命令
 
@@ -16,12 +16,12 @@ description: SaasAdmin 项目编码规范（ThinkPHP 8 后端 + Vue 3 前端）�
 
 ```bash
 npm install          # 安装依赖
-npm run dev          # 开发服务器
+npm run dev          # 开发服务器（Umi Max，默认 8001 端口）
 npm run build        # 生产构建
 npm run preview      # 预览构建结果
-npm run format       # Prettier 格式化
-npm run lint         # ESLint 检查并自动修复
-npx eslint web/src/components/Table/STable.vue --fix  # 检查单个文件
+npm run tsc          # TypeScript 类型检查
+npx max setup        # 重新生成 .umi 临时类型文件
+npx antd lint ./src  # antd 组件用法检查（需 @ant-design/cli）
 ```
 
 后端（根目录）：
@@ -43,17 +43,20 @@ php think <command>      # 运行 ThinkPHP 命令
 8. **数据权限**：模型 `use core\traits\DataScope`，查询时 `$this->dataRange('user_id')`（参数为关联用户 id 的字段）。
 9. **JWT**：`core\service\jwt\Factory::getInstance()` 生成/验证/刷新令牌；`request()->user()`、`request()->uid()` 获取登录信息；配置在 `config/jwt.php`。
 10. **常用工具**：上传用 `core\service\upload\UploadService`（配置在 `config/filesystem.php`）；HTTP 请求用 `core\utils\Http::get()/post()`。
+11. **数据库字符集**：连接默认 `utf8mb4` / 排序规则 `utf8mb4_general_ci`（`config/database.php`），建表语句显式带 `DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`。
 
 ## 前端核心约定
 
-1. **自动导入**（无需手动 import）：Vue API（ref/computed/watch 等）、Vue Router、Ant Design Vue 组件（a-button 等）、`src/components/` 下公共组件、`src/hooks/web/` 组合式函数；`@/` 别名指向 `web/src/`。
-2. **自定义组件**用 `S` 前缀（STable、SForm、SModalForm、SDescription、SModal、SDrawer、SUpload）；优先使用组合式函数（useTable、useModal 等）。
-3. **列表页**：`STable` + `useTable`；搜索表单 `searchForm` 配置**必须用 `component` 属性指定组件类型**（不是 type），组件配置参数放 `props` 对象中；支持 Input/Select/TreeSelect/DatePicker/RangePicker/TableSelect 等。
-4. **弹窗表单**：`SModalForm`（saveApi/readApi/model/rules）+ `useModal`/`useModalInner`；表单项用 s-input/s-select/s-date-picker 等包裹。
-5. **API 定义**严格遵循后端资源路由命名：index、create、save（有 id 走 PUT 无 id 走 POST）、read、getEdit、del；批量删除 DELETE 并传 ids 数组。
-6. **v-model 统一语法**，不使用 `v-model:value`。
-7. **暗黑主题**：优先用 CSS 变量（`--ant-color-bg-container`、`--ant-color-text` 等），或 `[data-theme="dark"]` 选择器、Tailwind `dark:` 前缀。
-8. 文件名 kebab-case（user-form.vue），组件引用 PascalCase（`<UserForm />`）。
+1. **React 函数组件 + Hooks**，文件使用 `.tsx`；`@/` 别名指向 `web/src/`。全局状态用 Umi 的 `useModel('@@initialState')`，不再使用 Pinia / Vue 响应式 API。
+2. **组件命名**：业务公共组件放 `src/components/`，使用 PascalCase 目录 + `index.tsx`（如 `SUpload`、`SEditor`、`SIcon`、`DictLabel`、`SChart`、`SSelectDept`、`SSelectUser`、`STableSelect`、`SIconSelect`）；页面放 `src/pages/`，按后端菜单 `component` 路径组织（如 `system/user/index.tsx`）。
+3. **列表页**：使用 ProComponents 的 `ProTable`；`request` 用 `createTableRequest(listApi)`（`@/utils/table`）自动适配后端分页结构（`current → page`、日期范围格式化、空值过滤）；搜索列配置用 `hideInTable` / `search: false` / `valueType` / `fieldProps`；ProTable 3.0 **没有** `hideInSearch`（应写 `search: false`）和 `renderFormItem`（应写 `formItemRender`）。
+4. **弹窗表单**：使用 `antd` 的 `Modal` + `Form`（`Form.useForm()` + `validateFields()`），或 ProComponents 的 `ModalForm`；提交前用 `form.getFieldsValue(true)` 补齐未挂载字段（如默认 `type` / `open_type`）。
+5. **API 定义**严格遵循后端资源路由命名：`index`、`create`、`save`（有 id 走 PUT 无 id 走 POST）、`read`、`getEdit`、`destroy`；文件放 `src/api/`（租户端用 `@/utils/request`，平台端用 `@/utils/platformRequest`）。
+6. **请求**：租户端 `@/utils/request`（axios 实例，自动附加 `Authorization: Bearer`、401 刷新令牌队列重放）；平台端 `@/utils/platformRequest`（独立令牌与刷新逻辑）。
+7. **动态菜单路由**：后端 `/getRouter` 返回菜单，`src/app.tsx` 的 `render` 预加载、`patchClientRoutes` 将 `component` 路径解析为 `src/pages/**/*.tsx` 懒加载路由并注入 layout；页面无需手动配置菜单路由（静态路由在 `config/routes.ts`）。
+8. **权限**：`useAuth()`（`src/hooks/useAuth.ts`）判断 `rules` 权限节点，如 `hasAuth('system:user:update')`；`hasAuth` 返回布尔值。
+9. **暗黑主题**：SettingDrawer 控制 antd 主题；页面样式优先使用 antd token / CSS 变量，避免硬编码浅色背景。
+10. **antd 组件 API**：写 antd 6 组件前可用 `npx antd info <Component>` 查询（需 `@ant-design/cli`），不要凭记忆猜测过时 API；Modal 使用 `destroyOnHidden`（`destroyOnClose` 已废弃）；Table `rowKey` 必填。
 
 ## 命名规范
 
@@ -61,11 +64,17 @@ php think <command>      # 运行 ThinkPHP 命令
 | --- | --- | --- |
 | 控制器/模型/服务/验证器 | PascalCase | Product.php / ProductService.php |
 | 方法 | camelCase | getList() |
-| 数据库表 | snake_case | eb_product |
-| 前端文件 | kebab-case | user-form.vue |
-| API 方法 | 资源路由命名 | index / save / read / del |
+| 数据库表 | snake_case，前缀 saas_ | saas_product |
+| 前端页面 | 目录 kebab-case + index.tsx | system/user/index.tsx |
+| 前端组件 | PascalCase 目录 + index.tsx | SUpload/index.tsx |
+| API 方法 | 资源路由命名 | index / save / read / destroy |
 
 ## 详细参考（按需加载，不要全部读入）
 
-- `references/frontend.md` — STable 搜索表单、useTable/SForm/SModalForm/SDescription/SModal/SDrawer/SUpload 完整用法与正误示例、API 定义完整代码、暗黑主题变量。
+- `references/frontend.md` — ProTable 列表页与搜索表单、Modal + Form 弹窗表单、SUpload 上传、API 定义、权限、动态路由、主题与 antd 6 注意事项。
 - `references/backend.md` — 控制器/模型/服务/验证器完整代码示例、搜索器与字典获取器、资源路由规则表、JWT 配置与用法、数据权限、上传配置、BasisQuery/ModelCollection 扩展方法。
+
+## 其他技能
+
+- `.claude/skills/antd/SKILL.md` — Ant Design CLI 使用指南（查询组件 API、lint、版本迁移），涉及 antd 组件时先读取。
+- `.claude/skills/pro-upgrade/SKILL.md` — Ant Design Pro 框架升级指南（与官方模板对比合并）。
