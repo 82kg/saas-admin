@@ -22,6 +22,8 @@ interface SUploadProps {
   showType?: ShowType;
   /** 文件地址（单个/多个以逗号分隔），与 fileList 二选一 */
   fileUrl?: string;
+  /** 受控值（Form.Item 注入的 value，为逗号分隔的 URL 字符串） */
+  value?: string;
   /** 文件列表 */
   fileList?: FileItem[];
   /** 是否多选 */
@@ -32,8 +34,8 @@ interface SUploadProps {
   uploadText?: string;
   /** accept 限制 */
   accept?: string;
-  /** 文件变化回调 */
-  onChange?: (info: any) => void;
+  /** 值变化回调（兼容 Form.Item 注入的 onChange，回传逗号分隔的 URL 字符串） */
+  onChange?: (url: string) => void;
   /** fileUrl 变化回调 */
   onUpdateFileUrl?: (url: string) => void;
   /** fileList 变化回调 */
@@ -52,6 +54,7 @@ interface SUploadProps {
 const SUpload: React.FC<SUploadProps> = ({
   showType = 'button',
   fileUrl = '',
+  value,
   fileList,
   multiple = true,
   action,
@@ -66,15 +69,17 @@ const SUpload: React.FC<SUploadProps> = ({
   const [list, setList] = useState<FileItem[]>([]);
   const [previewUrl, setPreviewUrl] = useState('');
   const isImageType = ['avatar', 'image'].includes(showType);
+  // 同时兼容 fileUrl 与 Form.Item 注入的 value
+  const currentUrl = fileUrl || value || '';
 
-  // 同步 fileUrl / fileList 到内部状态
+  // 同步 fileUrl / value / fileList 到内部状态
   React.useEffect(() => {
     if (fileList && fileList.length > 0) {
       setList(fileList);
       return;
     }
-    if (fileUrl) {
-      const urls = fileUrl.split(',').filter(Boolean);
+    if (currentUrl) {
+      const urls = currentUrl.split(',').filter(Boolean);
       setList(
         urls.map(url => ({
           url,
@@ -85,7 +90,7 @@ const SUpload: React.FC<SUploadProps> = ({
     } else {
       setList([]);
     }
-  }, [fileUrl, fileList]);
+  }, [currentUrl, fileList]);
 
   // 上传接口地址：优先使用 props.action，否则按类型区分
   const uploadUrl = action || (isImageType ? 'upload/image' : 'upload/file');
@@ -140,9 +145,11 @@ const SUpload: React.FC<SUploadProps> = ({
       .filter(file => file.status !== 'error')
       .map(file => file.url)
       .filter(Boolean);
-    onUpdateFileUrl?.(urls.join(','));
+    const urlStr = urls.join(',');
+    onUpdateFileUrl?.(urlStr);
     onUpdateFileList?.(nextList);
-    onChange?.(info);
+    // Form.Item 约定的受控回调，只回传 URL 字符串，避免把上传文件对象写入表单值
+    onChange?.(urlStr);
   };
 
   /**
@@ -154,6 +161,7 @@ const SUpload: React.FC<SUploadProps> = ({
     setList([]);
     onUpdateFileUrl?.('');
     onUpdateFileList?.([]);
+    onChange?.('');
   };
 
   // 头像模式预览
