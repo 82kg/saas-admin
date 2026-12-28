@@ -1,6 +1,6 @@
 
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
@@ -17,7 +17,7 @@ CREATE TABLE `saas_platform_user` (
   `update_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '更新时间',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_username` (`username`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='平台账号表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='平台账号表';
 
 -- ----------------------------
 -- Records of saas_platform_user
@@ -46,7 +46,7 @@ CREATE TABLE `saas_tenant` (
   `delete_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '删除时间，0为未删除',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_code` (`code`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='租户表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='租户表';
 
 -- ----------------------------
 -- Records of saas_tenant
@@ -66,7 +66,7 @@ CREATE TABLE `saas_auth_access` (
   `menu_id` int(10) NOT NULL DEFAULT '0' COMMENT '菜单id',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5716 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='权限菜单关联表';
+) ENGINE=InnoDB AUTO_INCREMENT=5716 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='权限菜单关联表';
 
 -- ----------------------------
 -- Records of saas_auth_access
@@ -193,7 +193,7 @@ CREATE TABLE `saas_department` (
   `leader_id` int(11) NOT NULL DEFAULT '0' COMMENT '部门负责人',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='部门表';
+) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='部门表';
 
 -- ----------------------------
 -- Records of saas_department
@@ -233,7 +233,7 @@ CREATE TABLE `saas_dict` (
   `status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '状态，1启用，2禁用',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=562 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='字典表';
+) ENGINE=InnoDB AUTO_INCREMENT=562 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='字典表';
 
 -- ----------------------------
 -- Records of saas_dict
@@ -283,7 +283,7 @@ CREATE TABLE `saas_file` (
   `user_id` varchar(30) NOT NULL DEFAULT '' COMMENT '上传用户id',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='文件表';
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='文件表';
 
 -- ----------------------------
 -- Table structure for saas_generate_field
@@ -306,7 +306,7 @@ CREATE TABLE `saas_generate_field` (
   `create_time` int(10) NOT NULL COMMENT '创建时间',
   `update_time` int(10) DEFAULT NULL COMMENT '修改时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=262 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='代码生成表字段信息表';
+) ENGINE=InnoDB AUTO_INCREMENT=262 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='代码生成表字段信息表';
 
 
 -- ----------------------------
@@ -328,7 +328,7 @@ CREATE TABLE `saas_generate_table` (
   `create_time` int(10) NOT NULL COMMENT '创建时间',
   `update_time` int(10) DEFAULT NULL COMMENT '修改时间',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='代码生成表信息表';
+) ENGINE=InnoDB AUTO_INCREMENT=50 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='代码生成表信息表';
 
 
 -- ----------------------------
@@ -346,7 +346,7 @@ CREATE TABLE `saas_login_log` (
   `user_id` int(11) NOT NULL DEFAULT '0' COMMENT '用户id',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='登录日志表';
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='登录日志表';
 
 -- ----------------------------
 -- Table structure for saas_menu
@@ -370,7 +370,7 @@ CREATE TABLE `saas_menu` (
   `link_url` varchar(500) NOT NULL DEFAULT '' COMMENT '内链地址',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='菜单表';
+) ENGINE=InnoDB AUTO_INCREMENT=238 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='菜单表';
 
 -- ----------------------------
 -- Records of saas_menu
@@ -443,7 +443,7 @@ CREATE TABLE `saas_operate_log` (
   `create_time` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '登录时间',
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='操作日志';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='操作日志';
 
 -- ----------------------------
 -- Records of saas_operate_log
@@ -467,7 +467,7 @@ CREATE TABLE `saas_role` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_tenant_role_key` (`tenant_id`, `role_key`) USING BTREE,
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='角色表';
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='角色表';
 
 -- ----------------------------
 -- Records of saas_role
@@ -490,7 +490,7 @@ CREATE TABLE `saas_role_department` (
   `dept_id` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant_role` (`tenant_id`, `role_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='部门角色关联表';
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='部门角色关联表';
 
 -- ----------------------------
 -- Records of saas_role_department
@@ -521,7 +521,7 @@ CREATE TABLE `saas_user` (
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `uk_tenant_username` (`tenant_id`, `username`) USING BTREE COMMENT '租户内用户名唯一',
   KEY `idx_tenant` (`tenant_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='用户表';
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户表';
 
 -- ----------------------------
 -- Records of saas_user
@@ -550,7 +550,7 @@ CREATE TABLE `saas_user_role` (
   `role_id` int(11) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `idx_tenant_user` (`tenant_id`, `user_id`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=160 DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='用户角色关联表';
+) ENGINE=InnoDB AUTO_INCREMENT=160 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=DYNAMIC COMMENT='用户角色关联表';
 
 -- ----------------------------
 -- Records of saas_user_role
