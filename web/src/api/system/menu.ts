@@ -1,37 +1,45 @@
-import request from "@/utils/request";
+import request from '@/utils/request';
 
 /**
  * 获取菜单列表
- * @param params
+ *
+ * @param params 查询参数
+ * @returns 菜单树
  */
-export function getMenuList(params?: Recordable) {
-  return request.get("menu", { params });
+export function getMenuList(params?: Record<string, any>) {
+  return request.get('menu', { params }) as unknown as Promise<ResponseBody<API.MenuRecord[]>>;
 }
 
 /**
- * 保存
- * @param data
+ * 保存菜单（有 id 走 PUT，无 id 走 POST）
+ *
+ * @param data 菜单数据
+ * @returns 保存结果
  */
-export function save(data: Recordable) {
+export function save(data: Record<string, any>) {
   return request({
-    url: data.id ? `menu/${data.id}` : "menu",
-    method: data.id ? "put" : "post",
-    data: data
-  });
+    url: data.id ? `menu/${data.id}` : 'menu',
+    method: data.id ? 'put' : 'post',
+    data,
+  }) as unknown as Promise<ResponseBody>;
 }
 
 /**
- * 删除
- * @param id
+ * 删除菜单
+ *
+ * @param id 菜单 id
+ * @returns 删除结果
  */
-export function destroy(id: string) {
-  return request.delete(`menu/${id}`);
+export function destroy(id: string | number) {
+  return request.delete(`menu/${id}`) as unknown as Promise<ResponseBody>;
 }
 
 /**
  * 同层拖动排序 - 批量更新菜单 sort 字段
- * @param data
+ *
+ * @param data 排序数组 [{id, sort}]
+ * @returns 更新结果
  */
-export function updateSort(data: Recordable[]) {
-  return request.post("menu/updateSort", data);
+export function updateSort(data: Record<string, any>[]) {
+  return request.post('menu/updateSort', data) as unknown as Promise<ResponseBody>;
 }

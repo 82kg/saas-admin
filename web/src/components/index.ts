@@ -1,32 +1,12 @@
-import { App } from "vue";
-import { PageView } from "@/layout";
-import { use } from "echarts/core";
-import { CanvasRenderer } from "echarts/renderers";
-import { BarChart, LineChart, PieChart, RadarChart } from "echarts/charts";
-import {
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  DataZoomComponent,
-  GraphicComponent,
-  ToolboxComponent,
-  TitleComponent
-} from "echarts/components";
-
-export default function setupComponent(app: App) {
-  use([
-    TitleComponent,
-    CanvasRenderer,
-    BarChart,
-    LineChart,
-    PieChart,
-    RadarChart,
-    GridComponent,
-    TooltipComponent,
-    LegendComponent,
-    DataZoomComponent,
-    GraphicComponent,
-    ToolboxComponent
-  ]);
-  app.component("PageView", PageView);
-}
+export { default as Footer } from './Footer';
+export { default as AvatarDropdown } from './AvatarDropdown';
+export { default as SIcon } from './SIcon';
+export { default as DictLabel } from './DictLabel';
+export { default as SChart } from './SChart';
+export { default as SUpload } from './SUpload';
+export { default as SEditor } from './SEditor';
+export { default as SNoteEditor } from './SNoteEditor';
+export { default as SSelectDept } from './SSelectDept';
+export { default as SSelectUser } from './SSelectUser';
+export { default as STableSelect } from './STableSelect';
+export { default as SIconSelect } from './SIconSelect';

@@ -1,25 +1,37 @@
-import axios from "axios";
-import { AxiosHeaders } from "axios";
-import type { InternalAxiosRequestConfig } from "axios";
-import notification from "ant-design-vue/es/notification";
+import axios, { AxiosHeaders } from 'axios';
+import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import { message, notification } from 'antd';
 import {
   getPlatformAccessToken,
   getPlatformRefreshToken,
   setPlatformAccessToken,
   setPlatformRefreshToken,
-  clearPlatformToken
-} from "@/utils/platformAuth";
+  clearPlatformToken,
+} from '@/utils/platformAuth';
 
-// 平台后台请求实例，使用独立 baseURL 与独立 token
-const http = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 60000
+/**
+ * 平台端接口基础路径
+ *
+ * 与租户端共用 /adminapi 前缀，通过接口路径区分
+ */
+const API_BASE_URL = process.env.UMI_APP_API_BASE_URL || '/adminapi';
+
+// 平台后台请求实例，使用独立 token
+const platformRequest = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 60000,
 });
 
 // 平台令牌是否正在刷新
 let refreshing = false;
-// 等待刷新完成后重放的请求队列，包含 resolve / reject 以便刷新失败时统一失败
-let requests: Array<{ resolve: (value: any) => void; reject: (reason?: any) => void; config: Recordable }> = [];
+
+// 等待刷新完成后重放的请求队列
+interface QueueItem {
+  resolve: (value: any) => void;
+  reject: (reason?: any) => void;
+  config: Record<string, any>;
+}
+let requests: QueueItem[] = [];
 
 /**
  * 为平台请求附加当前访问令牌
@@ -37,13 +49,13 @@ function attachPlatformToken(config: InternalAxiosRequestConfig): InternalAxiosR
     // 旧请求头可能携带过期令牌，这里必须用最新令牌覆盖
     config.headers = AxiosHeaders.from({
       ...config.headers.toJSON(),
-      Authorization: token
+      Authorization: token,
     });
   }
   return config;
 }
 
-http.interceptors.request.use(attachPlatformToken, error => Promise.reject(error));
+platformRequest.interceptors.request.use(attachPlatformToken, error => Promise.reject(error));
 
 /**
  * 跳转平台登录页
@@ -51,9 +63,9 @@ http.interceptors.request.use(attachPlatformToken, error => Promise.reject(error
  * @returns void
  */
 function redirectToPlatformLogin(): void {
-  // 结合部署基址跳转，避免子目录部署时跳到根路径
-  const base = import.meta.env.VITE_APP_BASE_URL || "/";
-  window.location.href = `${base}platform/login`.replace(/([^:]\/)\/+/g, "$1");
+  const base = process.env.UMI_APP_BASE_URL || '/';
+  const loginPath = `${base}platform/login`.replace(/([^:]\/)\/+/g, '$1');
+  window.location.href = loginPath;
 }
 
 /**
@@ -62,10 +74,10 @@ function redirectToPlatformLogin(): void {
  * @param response 原始响应数据
  * @returns Promise<any>
  */
-function refreshPlatformToken(response: Recordable): Promise<any> {
+function refreshPlatformToken(response: any): Promise<any> {
   const config = response.config;
   // 已重试过的请求再次 401 时直接回登录页，避免死循环
-  if (config._retry || (config as any)._skipToken) {
+  if (config._retry || config._skipToken) {
     clearPlatformToken();
     redirectToPlatformLogin();
     return Promise.reject(response);
@@ -80,22 +92,27 @@ function refreshPlatformToken(response: Recordable): Promise<any> {
   }
   if (!refreshing) {
     refreshing = true;
-    return http({
-      url: "platform/refreshToken",
-      method: "get",
+    return platformRequest({
+      url: 'platform/refreshToken',
+      method: 'get',
       headers: {
-        Authorization: refreshToken
+        Authorization: refreshToken,
       },
       // 标记跳过访问令牌注入，避免被过期访问令牌覆盖
-      _skipToken: true
+      _skipToken: true,
     } as any)
-      .then(({ data }: Recordable) => {
-        setPlatformAccessToken(data.access_token);
-        setPlatformRefreshToken(data.refresh_token);
-        config.headers.set("Authorization", `Bearer ${data.access_token}`);
-        requests.forEach(cb => cb.resolve(http(cb.config)));
+      .then(({ data }: any) => {
+        const tokenData = data?.data || data;
+        if (tokenData?.access_token) {
+          setPlatformAccessToken(tokenData.access_token);
+        }
+        if (tokenData?.refresh_token) {
+          setPlatformRefreshToken(tokenData.refresh_token);
+        }
+        config.headers.set('Authorization', `Bearer ${tokenData?.access_token}`);
+        requests.forEach(cb => cb.resolve(platformRequest(cb.config)));
         requests = [];
-        return http(config);
+        return platformRequest(config);
       })
       .catch(err => {
         requests.forEach(cb => cb.reject(err));
@@ -114,48 +131,48 @@ function refreshPlatformToken(response: Recordable): Promise<any> {
   });
 }
 
-http.interceptors.response.use(
-  response => {
-    if (response.config.responseType === "blob") {
-      return response;
-    }
-    // 后端业务错误码 401：尝试刷新令牌后重试，与租户端 request.ts 保持一致；
-    // 刷新令牌请求自身返回 401 时不再走刷新，避免递归
-    if (response.data?.code === 401 && !(response.config as any)._skipToken) {
-      return refreshPlatformToken(response);
-    }
-    return response.data;
-  },
-  error => {
-    // 网络异常 / 请求超时等情况没有 response，需兜底避免解构报错
-    if (!error.response) {
-      notification.destroy();
-      notification.error({
-        message: error.code === "ECONNABORTED" ? "请求超时，请稍后重试" : "网络异常，请检查网络连接",
-        duration: 3
-      });
-      return Promise.reject(error);
-    }
-    const { status, config, data } = error.response;
-    const message = data?.msg || data?.message || "请求失败";
-    notification.destroy();
-    notification.error({ message, duration: 3 });
-    if (
-      status === 401 &&
-      !config?._skipToken &&
-      !config?._retry &&
-      getPlatformRefreshToken()
-    ) {
-      // 访问令牌过期时先尝试刷新，刷新失败后再由 refreshPlatformToken 统一回登录页
-      return refreshPlatformToken(error.response);
-    }
-    if (status === 401 || status === 403) {
-      // 平台登录态失效，清除令牌并回到平台登录页
-      clearPlatformToken();
-      redirectToPlatformLogin();
-    }
-    return Promise.reject(error.response || error);
+/**
+ * 平台端统一错误处理
+ *
+ * @param error Axios 错误
+ * @returns 拒绝的 Promise
+ */
+function platformErrorHandler(error: AxiosError<any>): Promise<any> {
+  notification.destroy();
+  // 网络异常 / 请求超时等情况没有 response，需兜底避免解构报错
+  if (!error.response) {
+    notification.error({
+      title: error.code === 'ECONNABORTED' ? '请求超时，请稍后重试' : '网络异常，请检查网络连接',
+      duration: 3,
+    });
+    return Promise.reject(error);
   }
-);
+  const { status, config, data } = error.response;
+  const msg = (data as any)?.msg || (data as any)?.message || '请求失败';
+  notification.error({ title: msg, duration: 3 });
 
-export default http;
+  const cfg = (config || {}) as any;
+  if (status === 401 && !cfg._skipToken && !cfg._retry && getPlatformRefreshToken()) {
+    // 访问令牌过期时先尝试刷新，刷新失败后再由 refreshPlatformToken 统一回登录页
+    return refreshPlatformToken(error.response);
+  }
+  if (status === 401 || status === 403) {
+    // 平台登录态失效，清除令牌并回到平台登录页
+    clearPlatformToken();
+    redirectToPlatformLogin();
+  }
+  return Promise.reject(error.response || error);
+}
+
+platformRequest.interceptors.response.use((response: AxiosResponse) => {
+  if (response.config.responseType === 'blob') {
+    return response;
+  }
+  // 后端业务错误码 401：尝试刷新令牌后重试
+  if (response.data?.code === 401 && !(response.config as any)._skipToken) {
+    return refreshPlatformToken(response);
+  }
+  return response.data;
+}, platformErrorHandler);
+
+export default platformRequest;

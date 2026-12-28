@@ -1,68 +1,138 @@
-import { cloneDeep, keys, pick } from "lodash-es";
-import config from "@/config";
-import { isObject } from "./is";
-export function timeFix() {
-  const time = new Date();
-  const hour = time.getHours();
-  return hour < 9
-    ? "早上好"
-    : hour <= 11
-    ? "上午好"
-    : hour <= 13
-    ? "中午好"
-    : hour < 20
-    ? "下午好"
-    : "晚上好";
-}
+import dayjs from 'dayjs';
 
 /**
- * 设置页面标题
+ * 判断是否为字符串
  *
- * @param pageTitle string  页面标题
- * @returns {title}
+ * @param val 待判断值
+ * @returns 是否为字符串
  */
-export function setTitle(pageTitle: string): string {
-  const title = config.appName || "SaasAdmin";
-  if (pageTitle) {
-    return `${pageTitle} - ${title}`;
-  }
-  return `${title}`;
-}
-
-//设置css变量
-export const setCssVar = (prop: string, val: string | number, dom = document.documentElement) => {
-  dom.style.setProperty(prop, String(val));
-};
-
-/**
- * 读取指定元素的 CSS 变量值，支持默认值
- * @param {string} variableName - CSS 变量名（例如：--primary-color）
- * @param {string} [defaultValue=''] - 默认值，当变量不存在时返回
- * @param {Element} [element=document.documentElement] - 目标元素，默认为根元素（<html>）
- * @returns {string} - CSS 变量的值或默认值
- */
-export function getCssVar(
-  variableName: string,
-  defaultValue = "",
-  element: Element = document.documentElement
-): string {
-  if (!variableName || typeof variableName !== "string") {
-    throw new Error("Invalid variable name. Expected a string.");
-  }
-
-  const value = getComputedStyle(element).getPropertyValue(variableName);
-  return value ? value.trim() : defaultValue;
+export function isString(val: unknown): val is string {
+  return typeof val === 'string' || val instanceof String;
 }
 
 /**
- * 遍历树状数据,每次遍历会触发回调
+ * 判断是否为纯对象
  *
- * @param data Tree  树状数据
- * @param callback   回调函数,每次遍历都会触发,(当前值、父节点的值、深度)
+ * @param val 待判断值
+ * @returns 是否为对象
  */
+export function isObject(val: unknown): val is Record<string, any> {
+  return Object.prototype.toString.call(val) === '[object Object]';
+}
 
-export function treeEach(data: Array<any>, callback: Function) {
-  const inFn = (list: Array<any>, parentMenu: Array<any> | null, depth: number) => {
+/**
+ * 判断是否为数组
+ *
+ * @param val 待判断值
+ * @returns 是否为数组
+ */
+export function isArray(val: unknown): val is any[] {
+  return Array.isArray(val);
+}
+
+/**
+ * 判断是否为函数
+ *
+ * @param val 待判断值
+ * @returns 是否为函数
+ */
+export function isFunction(val: unknown): val is (...args: any[]) => any {
+  return typeof val === 'function';
+}
+
+/**
+ * 判断是否为空（null / undefined / 空字符串 / 空数组 / 空对象）
+ *
+ * @param val 待判断值
+ * @returns 是否为空
+ */
+export function isEmpty(val: unknown): boolean {
+  if (val === null || val === undefined || val === '') return true;
+  if (isArray(val)) return val.length === 0;
+  if (isObject(val)) return Object.keys(val).length === 0;
+  return false;
+}
+
+/**
+ * 判断是否为 URL 地址
+ *
+ * @param url 待判断字符串
+ * @param protocols 允许的协议
+ * @returns 是否为有效 URL
+ */
+export function isURL(url: string, protocols: string[] = ['http:', 'https:']): boolean {
+  try {
+    const urlObj = new URL(url);
+    return protocols.includes(urlObj.protocol);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 判断是否为 http(s) 链接（兼容旧 httpReg）
+ *
+ * @param url 待判断字符串
+ * @returns 是否为外部链接地址
+ */
+export function httpReg(url: string): boolean {
+  const reg = /^(\/http|\/https|http|https|ftp|):\/\/([\w.]+\/?)\S*/;
+  return reg.test(url);
+}
+
+/**
+ * 生成随机字符串
+ *
+ * @param length 长度
+ * @returns 随机字符串
+ */
+export function generateRandomStr(length = 8): string {
+  const characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    const randomIndex = Math.floor(Math.random() * characters.length);
+    result += characters[randomIndex];
+  }
+  return result;
+}
+
+/**
+ * 生成 UUID
+ *
+ * @returns 32 位十六进制字符串
+ */
+export function buildUUID(): string {
+  const hexList: string[] = [];
+  for (let i = 0; i <= 15; i++) {
+    hexList[i] = i.toString(16);
+  }
+  let uuid = '';
+  for (let i = 1; i <= 36; i++) {
+    if (i === 9 || i === 14 || i === 19 || i === 24) {
+      uuid += '-';
+    } else if (i === 15) {
+      uuid += '4';
+    } else if (i === 20) {
+      uuid += hexList[(Math.random() * 4) | 8];
+    } else {
+      uuid += hexList[(Math.random() * 16) | 0];
+    }
+  }
+  return uuid.replace(/-/g, '');
+}
+
+/**
+ * 递归遍历树结构
+ *
+ * @param data 树数据
+ * @param callback 回调函数，接收当前节点、父节点、深度
+ * @returns void
+ */
+export function treeEach(
+  data: Array<any>,
+  callback: (item: any, parent: any, depth: number) => void,
+): void {
+  const inFn = (list: Array<any>, parentMenu: any, depth: number) => {
     for (const item of list) {
       callback(item, parentMenu, depth);
       if (item.children && item.children.length > 0) {
@@ -74,199 +144,173 @@ export function treeEach(data: Array<any>, callback: Function) {
 }
 
 /**
- * 数组去重
- * @param {Array} arr
- * @returns {Array}
+ * 扁平数组转换为树结构
+ *
+ * @param list 扁平列表
+ * @param config 字段配置
+ * @returns 树形数组
  */
-export function uniqueArr<T = any>(arr: Array<T>): Array<T> {
-  return Array.from(new Set(arr));
-}
+export function listToTree<T = any>(
+  list: any[],
+  config: { id?: string; children?: string; pid?: string } = {},
+): T[] {
+  const { id = 'id', children = 'children', pid = 'pid' } = config;
+  const nodeMap = new Map<any, any>();
+  const result: T[] = [];
 
-/**
- * 数组两个值相等触发回调
- * @param {Array} arr
- * @param {Array} arr
- * @returns {Array}
- */
-export function interseArr(array1: Array<any>, array2: Array<any>, callback: Function) {
-  const length1 = array1.length;
-  const length2 = array2.length;
-  for (let i = 0; i < length1; i++) {
-    for (let j = 0; j < length2; j++) {
-      if (array1[i] == array2[j]) callback(array1[i]);
-    }
+  for (const node of list) {
+    node[children] = node[children] || [];
+    nodeMap.set(node[id], node);
   }
-}
-
-export function download(
-  response: { data: Blob; headers: { [key: string]: string } },
-  mimeType = "csv"
-) {
-  const mimeMap: Recordable = {
-    xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    zip: "application/zip",
-    csv: "application/vnd.ms-excel;charset=utf-8"
-  };
-  const aLink = document.createElement("a");
-  const blob = new Blob([response.data], { type: mimeMap[mimeType] });
-  const patt = new RegExp("filename=([^;]+\\.[^\\.;]+);*");
-  const contentDisposition = decodeURI(response.headers["content-disposition"]);
-  const result = patt.exec(contentDisposition) as RegExpExecArray;
-  let fileName = result[1] ?? "";
-  fileName = fileName.replace(/"/g, "");
-  const href = URL.createObjectURL(blob);
-  aLink.href = href;
-  aLink.setAttribute("download", fileName); // 设置下载文件名称
-  document.body.appendChild(aLink);
-  aLink.click();
-  document.body.removeChild(aLink); // 下载完成移除元素
-  window.URL.revokeObjectURL(href); // 释放掉blob对象
-}
-
-export function toOptions(data: Array<Recordable>, isToString = false) {
-  if (Array.isArray(data)) {
-    data.forEach(item => {
-      item.label = item.name;
-      item.text = item.name;
-      item.value = isToString ? `${item.id}` : item.id;
-    });
-  }
-  return data;
-}
-
-/**
- * 获取扩展名
- */
-export function getExtname(url: string): string {
-  const temp = url.split("/");
-  const filename = temp[temp.length - 1];
-  const filenameWithoutSuffix = filename.split(/#|\?/)[0];
-  return (/\.[^./\\]*$/.exec(filenameWithoutSuffix) || [""])[0];
-}
-
-/**
- * 判断是否是网址
- */
-export function httpReg(url: string): boolean {
-  const reg = /^(\/http|\/https|http|https|ftp|):\/\/([\w.]+\/?)\S*/;
-  return reg.test(url);
-}
-
-// dynamic use hook props
-export function getDynamicProps<T extends Record<string, unknown>, U>(props: T): Partial<U> {
-  const ret: Recordable = {};
-
-  Object.keys(props).forEach(key => {
-    ret[key] = unref((props as Recordable)[key]);
-  });
-
-  return ret as Partial<U>;
-}
-
-// 深度合并
-export function deepMerge<T = any>(src: any = {}, target: any = {}): T {
-  let key: string;
-  const res: any = cloneDeep(src);
-  for (key in target) {
-    res[key] = isObject(res[key]) ? deepMerge(res[key], target[key]) : (res[key] = target[key]);
-  }
-  return res;
-}
-
-/**
- * @description: Get environment variables
- * @returns:
- * @example:
- */
-export function getEnv(): string {
-  return import.meta.env.MODE;
-}
-
-/**
- * @description: Is it a development mode
- * @returns:
- * @example:
- */
-export function isDevMode(): boolean {
-  return import.meta.env.DEV;
-}
-
-/**
- * @description: Is it a production mode
- * @returns:
- * @example:
- */
-export function isProdMode(): boolean {
-  return import.meta.env.PROD;
-}
-
-// 获取assets静态资源
-export const getAssetsFile = (url: string) => {
-  return new URL(`../assets/images/${url}`, import.meta.url).href;
-};
-
-//保持对象的引用，并清空对象的值
-export const clearObject = (obj: Recordable) => {
-  Object.keys(obj).forEach(key => {
-    obj[key] = undefined;
-  });
-};
-
-/**
- * 表单赋值
- * @param {Array} data 数据
- * @param {Array} form 表单数据对象
- * @returns {Array}
- */
-export function setFormValue(data: Recordable, form: Recordable): Recordable {
-  for (const key in data) {
-    if (data[key] == null) data[key] = undefined;
-  }
-  return pick(data, keys(form));
-}
-
-/**
- * 生成随机字符串
- * @param {length}  生成字符串的长度
- * @returns {string}
- */
-export function generateRandomStr(length = 8) {
-  const characters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let result = "";
-  for (let i = 0; i < length; i++) {
-    const randomIndex = Math.floor(Math.random() * characters.length);
-    result += characters[randomIndex];
+  for (const node of list) {
+    const parent = nodeMap.get(node[pid]);
+    (parent ? parent[children] : result).push(node);
   }
   return result;
 }
 
 /**
+ * 树结构展开为列表
  *
- * @param {*} event //点击节点
- * @param {*} isDark  // 当前是否暗黑模式
- * @param {*} callback // 回调 -- 用于切换项目模式
- * @returns
+ * @param tree 树形数组
+ * @param config 字段配置
+ * @returns 扁平列表
  */
-export function themeAnimation(event: MouseEvent, isDark: boolean, callback: Fn) {
-  if (!callback) return;
-  // @ts-ignore
-  if (!document.startViewTransition) return callback();
-  const x = event.clientX;
-  const y = event.clientY;
-  const endRadius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  // @ts-ignore
-  const transition = document.startViewTransition(callback);
-  transition.ready.then(() => {
-    const clipPath = [`circle(0px at ${x}px ${y}px)`, `circle(${endRadius}px at ${x}px ${y}px)`];
-    document.documentElement.animate(
-      {
-        clipPath: isDark ? [...clipPath].reverse() : clipPath
-      },
-      {
-        duration: 400,
-        easing: "ease-in",
-        pseudoElement: isDark ? "::view-transition-old(root)" : "::view-transition-new(root)"
-      }
-    );
-  });
+export function treeToList<T = any>(tree: any[], config: { children?: string } = {}): T {
+  const { children = 'children' } = config;
+  const result: any = [...tree];
+  for (let i = 0; i < result.length; i++) {
+    if (!result[i][children]) continue;
+    result.splice(i + 1, 0, ...result[i][children]);
+  }
+  return result;
+}
+
+/**
+ * 过滤树的空子节点
+ *
+ * @param tree 树形数组
+ * @param func 过滤回调，返回 true 则保留节点
+ * @returns 过滤后的树
+ */
+export function filterTree<T = any>(
+  tree: T[],
+  func: (n: T) => boolean,
+  config: { children?: string } = {},
+): T[] {
+  const { children = 'children' } = config;
+  const listFilter = (list: T[]) =>
+    list
+      .map((node: any) => ({ ...node }))
+      .filter(node => {
+        node[children] = node[children] && listFilter(node[children]);
+        return func(node) || (node[children] && node[children].length);
+      });
+  return listFilter(tree);
+}
+
+/**
+ * 将文件对象转为可下载的 blob 并触发浏览器下载
+ *
+ * @param blob 文件流
+ * @param filename 文件名
+ * @returns void
+ */
+export function downloadBlob(blob: Blob, filename: string): void {
+  const href = URL.createObjectURL(blob);
+  const aLink = document.createElement('a');
+  aLink.href = href;
+  aLink.setAttribute('download', filename);
+  document.body.appendChild(aLink);
+  aLink.click();
+  document.body.removeChild(aLink);
+  URL.revokeObjectURL(href);
+}
+
+/**
+ * 从下载响应的 Content-Disposition 头解析文件名并触发下载
+ *
+ * @param response axios 原始响应
+ * @param mimeType 文件 MIME 类型
+ * @returns void
+ */
+export function download(
+  response: { data: Blob; headers: { [key: string]: string } },
+  mimeType = 'csv',
+): void {
+  const mimeMap: Record<string, string> = {
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    zip: 'application/zip',
+    csv: 'application/vnd.ms-excel;charset=utf-8',
+  };
+  const contentDisposition = decodeURI(response.headers['content-disposition'] || '');
+  const patt = new RegExp('filename=([^;]+\\.[^\\.;]+);*');
+  const result = patt.exec(contentDisposition);
+  let fileName = result ? result[1] ?? '' : `export-${Date.now()}.${mimeType}`;
+  fileName = fileName.replace(/"/g, '');
+  const blob = new Blob([response.data], { type: mimeMap[mimeType] });
+  downloadBlob(blob, fileName);
+}
+
+/**
+ * 转换时间范围参数为后端可识别的字符串数组
+ *
+ * @param range 日期范围（dayjs 或字符串）
+ * @param withTime 是否包含时分秒
+ * @returns 形如 ['2024-01-01 00:00:00', '2024-01-31 23:59:59'] 的数组
+ */
+export function formatDateRange(
+  range: any,
+  withTime = false,
+): [string, string] | undefined {
+  if (!range || !Array.isArray(range) || range.length !== 2) return undefined;
+  const format = withTime ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+  return [dayjs(range[0]).format(format), dayjs(range[1]).format(format)];
+}
+
+/**
+ * 获取对象中指定字段的值（类似 lodash get 的简单实现）
+ *
+ * @param obj 目标对象
+ * @param path 字段路径，点号分隔
+ * @param defaultValue 默认值
+ * @returns 字段值
+ */
+export function getField(obj: any, path: string, defaultValue: any = undefined): any {
+  if (!obj || !path) return defaultValue;
+  const keys = path.split('.');
+  let result = obj;
+  for (const key of keys) {
+    if (result === null || result === undefined) return defaultValue;
+    result = result[key];
+  }
+  return result === undefined ? defaultValue : result;
+}
+
+/**
+ * 获取当前时间问候语
+ *
+ * @returns 问候语字符串
+ */
+export function timeFix(): string {
+  const time = new Date();
+  const hour = time.getHours();
+  return hour < 9
+    ? '早上好'
+    : hour <= 11
+      ? '上午好'
+      : hour <= 13
+        ? '中午好'
+        : hour < 20
+          ? '下午好'
+          : '晚上好';
+}
+
+/**
+ * 获取环境模式标识
+ *
+ * @returns 'development' 或 'production'
+ */
+export function getEnv(): string {
+  return process.env.NODE_ENV || 'development';
 }
