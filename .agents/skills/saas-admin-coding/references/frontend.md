@@ -365,7 +365,7 @@ export function destroy(id: string | number) {
 
 ## 7. 主题与样式
 
-- 布局与主题由 ProLayout + SettingDrawer 控制，默认配置在 `config/defaultSettings.ts`（主色 `#4073fa`、`layout: 'side'`）。
+- 布局与主题由 ProLayout + SettingDrawer 控制，默认配置在 `config/defaultSettings.ts`（主色 `#4073fa`、`layout: 'mix'`、`splitMenus: true` 混合布局并自动分割菜单）。
 - 页面内优先使用 antd 组件与 token，避免大量手写 CSS；需要自定义样式时写内联 style 或少量局部样式。
 - 暗黑模式由 antd 的 `ConfigProvider`（SettingDrawer 切换）自动处理，自定义样式请使用 antd CSS 变量或 `theme.useToken()`，**不要**依赖 `[data-theme="dark"]`（旧 Vue 版遗留写法已废弃）。
 - 页面容器统一用 `ProTable` / `Card`，页面标题由 `headerTitle` 或布局面包屑展示。

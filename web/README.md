@@ -6,7 +6,7 @@
 
 - 租户端（`/login`）与平台端（`/platform/login`）双入口，独立令牌与鉴权
 - 后端 `/getRouter` 动态菜单，运行时通过 `patchClientRoutes` 动态注入路由
-- ProLayout 侧边栏布局、ProTable 列表、搜索表单、分页与列设置
+- ProLayout 混合布局（默认，顶部一级菜单 + 侧边栏子菜单，自动分割菜单）、ProTable 列表、搜索表单、分页与列设置
 - JWT 无感刷新（租户端 `utils/request.ts`、平台端 `utils/platformRequest.ts`）
 - 菜单/字典同层拖拽排序、菜单树搜索高亮、权限树设置
 - 个人中心（基础设置、个人信息、修改密码）、暗黑主题（SettingDrawer）
