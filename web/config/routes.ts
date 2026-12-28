@@ -22,8 +22,6 @@ export default [
     routes: [
       { path: '/platform', redirect: '/platform/tenant' },
       { path: '/platform/tenant', component: './platform/tenant' },
-      { path: '/platform/generator', component: './system/generator' },
-      { path: '/platform/generator/:id', component: './system/generator/edit' },
     ],
   },
   {

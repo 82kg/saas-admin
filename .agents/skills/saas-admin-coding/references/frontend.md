@@ -326,7 +326,7 @@ toProMenuData(menus);   // 已处理 hidden、type=2 权限节点过滤、外链
 ### 平台端 `@/utils/platformRequest`
 
 - 独立实例与令牌（`saas_platform_access_token`、`saas_platform_refresh_token`）。
-- 用于 `src/api/platform/*` 与 `src/api/system/generator.ts`。
+- 用于 `src/api/platform/*`。
 
 ### API 定义示例（遵循后端资源路由）
 

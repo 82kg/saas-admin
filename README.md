@@ -1,7 +1,7 @@
 <br />
 <div align="center">
     <h1 style="font-size: 36px;color: #2c3e50;font-weight: 600;margin: 0 0 6px 0;">SaasAdmin</h1>
-    <p style="font-size: 17px;color: #6a8bad;margin-bottom: 10px;">基于 ThinkPHP8 + React + Ant Design Pro 开发的多租户（SaaS）后台管理系统，支持租户隔离、RBAC 权限管理、代码生成器等特性。</p>
+    <p style="font-size: 17px;color: #6a8bad;margin-bottom: 10px;">基于 ThinkPHP8 + React + Ant Design Pro 开发的多租户（SaaS）后台管理系统，支持租户隔离、RBAC 权限管理等特性。</p>
     <p>
         <a href="https://github.com/82kg/saas-admin" target="_blank">GitHub仓库</a> |
         <a href="https://github.com/82kg/saas-admin/issues" target="_blank">问题反馈</a>
@@ -156,8 +156,6 @@ npm run tsc      # TypeScript 类型检查
 
 **✅ 操作日志记录：** 完整追踪用户行为，支持操作审计。
 
-**🚀 代码生成器：** 平台端导入数据表 → 配置字段 → 预览生成目录与代码 → 生成并下载 / 生成到模块。
-
 **🎨 多主题 & 暗黑模式：** 支持动态切换主题，适配不同场景需求。
 
 **⚙️ 个性化配置：** 基于 ProLayout，支持界面布局等配置。
@@ -174,7 +172,7 @@ npm run tsc      # TypeScript 类型检查
 
 **代码智能提示：** 项目内置 `.claude/skills` 技能定义（`antd`、`pro-upgrade`、`saas-admin-coding`），配合编码规范进行开发。
 
-**高效开发体验：** 丰富的前端组件 + 一键生成 CRUD 代码，提升开发效率。
+**高效开发体验：** 丰富的前端公共组件与统一请求/权限封装，提升开发效率。
 
 ## 目录结构
 
@@ -182,7 +180,7 @@ npm run tsc      # TypeScript 类型检查
 saas-admin/
 ├─ app/                 # ThinkPHP 应用目录（adminapi 后台接口、api 前台接口）
 ├─ config/              # ThinkPHP 配置
-├─ core/                # 核心扩展（基类、JWT、上传、代码生成器等）
+├─ core/                # 核心扩展（基类、JWT、上传等）
 ├─ public/              # 后端 Web 入口目录
 ├─ route/               # 路由入口
 ├─ sql/                 # 数据库初始化脚本 install.sql

@@ -152,7 +152,6 @@ rm -rf /tmp/ant-design-pro-upgrade
 
 提醒用户：
 - 运行 `npm run dev` 实际验证登录、动态菜单、系统管理各页面
-- 如后端代码生成器模板有改动需求，单独处理
 - 提交变更
 
 ## Key Principles

@@ -9,7 +9,6 @@
 - ProLayout 侧边栏布局、ProTable 列表、搜索表单、分页与列设置
 - JWT 无感刷新（租户端 `utils/request.ts`、平台端 `utils/platformRequest.ts`）
 - 菜单/字典同层拖拽排序、菜单树搜索高亮、权限树设置
-- 代码生成器（导入数据表、字段配置、生成目录预览、代码预览与下载）
 - 个人中心（基础设置、个人信息、修改密码）、暗黑主题（SettingDrawer）
 
 ## 技术栈

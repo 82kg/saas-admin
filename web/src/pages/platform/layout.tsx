@@ -1,4 +1,4 @@
-import { ApartmentOutlined, SnippetsOutlined, LogoutOutlined } from '@ant-design/icons';
+import { ApartmentOutlined, LogoutOutlined } from '@ant-design/icons';
 import { Button, Layout, Menu } from 'antd';
 import { history, useLocation, Outlet } from '@umijs/max';
 import React, { useEffect } from 'react';
@@ -13,12 +13,10 @@ const { Sider, Header, Content } = Layout;
 
 const menuItems = [
   { key: '/platform/tenant', icon: <ApartmentOutlined />, label: '租户管理' },
-  { key: '/platform/generator', icon: <SnippetsOutlined />, label: '代码生成器' },
 ];
 
 const titleMap: Record<string, string> = {
   '/platform/tenant': '租户管理',
-  '/platform/generator': '代码生成器',
 };
 
 /**
@@ -36,25 +34,13 @@ const PlatformLayout: React.FC = () => {
     }
   }, [location.pathname]);
 
-  // 生成器编辑页 /platform/generator/:id 也高亮生成器菜单
-  const selectedKey = location.pathname.startsWith('/platform/generator')
-    ? '/platform/generator'
-    : location.pathname;
-
-  /**
-   * 计算页面标题
-   *
-   * @returns 页面标题
-   */
-  const getTitle = (): string => {
-    if (
-      location.pathname.startsWith('/platform/generator') &&
-      location.pathname !== '/platform/generator'
-    ) {
-      return '生成配置';
+  let selectedKey = '';
+  for (const key of Object.keys(titleMap)) {
+    if (location.pathname === key || location.pathname.startsWith(`${key}/`)) {
+      selectedKey = key;
+      break;
     }
-    return titleMap[selectedKey] || '';
-  };
+  }
 
   /**
    * 退出平台登录
@@ -108,7 +94,7 @@ const PlatformLayout: React.FC = () => {
             borderBottom: '1px solid #f0f0f0',
           }}
         >
-          <div style={{ fontSize: 16, fontWeight: 500 }}>{getTitle()}</div>
+          <div style={{ fontSize: 16, fontWeight: 500 }}>{titleMap[selectedKey] || ''}</div>
           <Button type="link" icon={<LogoutOutlined />} onClick={handleLogout}>
             退出登录
           </Button>

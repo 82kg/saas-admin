@@ -37,9 +37,6 @@ CREATE TABLE IF NOT EXISTS `saas_platform_user` (
   UNIQUE KEY `uk_username` (`username`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 ROW_FORMAT=DYNAMIC COMMENT='平台账号表';
 
--- 2.1 修正代码生成器表字段名拼写（create__userid -> create_userid，与代码保持一致）
-ALTER TABLE `saas_generate_table` CHANGE COLUMN `create__userid` `create_userid` int(11) DEFAULT '0' COMMENT '创建人id';
-
 -- 3. 11 张业务表加 tenant_id 字段
 ALTER TABLE `saas_user`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;
 ALTER TABLE `saas_role`             ADD COLUMN `tenant_id` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '租户id' AFTER `id`;

@@ -65,7 +65,7 @@ abstract class BaseModel extends Model {
      */
     public static function onBeforeInsert($model): void
     {
-        // 平台表（Tenant/GenerateTable/GenerateField）没有 tenant_id 字段，
+        // 平台表（如 Tenant/PlatformUser）没有 tenant_id 字段，
         // 它们显式把 globalScope 置空，用这一点判断是否需要注入，避免写入不存在的字段
         if (!in_array('tenant', $model->globalScope, true)) {
             return;
